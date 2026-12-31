@@ -1,6 +1,6 @@
 [package]
 name = "no-more-stupid-keyboard-settings-for-real"
-version = "1.1.0"
+version = "1.1.1"
 edition = "2024"
 description = "Lighting for SteelSeries Apex 3 / Apex 3 TKL without SteelSeries GG"
 license = "GPL-2.0-or-later"

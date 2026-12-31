@@ -50,9 +50,10 @@ input{font:inherit;color:inherit}
 #guc.kapali .ikon{background:#ffffff1c;color:var(--soluk)}
 
 /* İlk açılış sorusu */
-#soru{position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:20;display:none;align-items:center;gap:16px;padding:12px 12px 12px 18px;border-radius:16px;background:#1d1a2ef2;border:1px solid #b69cff55;box-shadow:0 18px 40px -12px #000c;font-size:13.5px;max-width:860px}
+#soru{position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:20;display:none;align-items:center;gap:16px;padding:12px 12px 12px 18px;border-radius:16px;background:#1d1a2ef2;border:1px solid #b69cff55;box-shadow:0 18px 40px -12px #000c;font-size:13.5px;width:max-content;max-width:640px}
 #soru.goster{display:flex}
 #soru p{line-height:1.4}
+#soru .btn{flex:none;white-space:nowrap}
 #soru p span{color:var(--soluk)}
 
 /* Klavye */
@@ -209,7 +210,7 @@ h3{font-size:11.5px;font-weight:650;letter-spacing:.8px;text-transform:uppercase
 </div>
 
 <div id="soru">
-  <p data-en-html="&lt;b&gt;Start with Windows?&lt;/b&gt;&lt;br&gt;&lt;span&gt;The keyboard goes back to its own rainbow after every restart. If the app is running, it puts your colors right back. No window opens, it just sits next to the clock.&lt;/span&gt;"><b>Windows açılınca Klavye Işık da açılsın mı?</b><br><span>Klavye her yeniden başlatmada kendi gökkuşağına döner; açık kalırsa senin rengini hemen geri basar. Pencere açılmaz, saatin yanında durur.</span></p>
+  <p data-en-html="&lt;b&gt;Start with Windows?&lt;/b&gt;&lt;br&gt;&lt;span&gt;The keyboard goes back to its own rainbow after every restart. If the app is running, it puts your colors right back. No window opens, it just sits next to the clock.&lt;/span&gt;"><b>Windows açılınca başlasın mı?</b><br><span>Klavye her yeniden başlatmada kendi gökkuşağına döner; açık kalırsa senin rengini hemen geri basar. Pencere açılmaz, saatin yanında durur.</span></p>
   <button class="btn" data-acilis="1" data-en="Yes, start it">Evet, açılsın</button>
   <button class="btn ikincil" data-acilis="0" data-en="No">Hayır</button>
 </div>

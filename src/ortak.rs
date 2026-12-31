@@ -12,6 +12,8 @@ pub struct Ortak {
     /// Klavyeye en son giden 8 renk (paneldeki canlı önizleme bunu gösterir).
     pub kare: Mutex<[Rgb; BOLGE]>,
     pub bagli: AtomicBool,
+    /// Ayar penceresi açık mı: klavye takılı değilken önizleme yalnız o zaman hesaplanır.
+    pub gorunur: AtomicBool,
     pub ses: Mutex<Ses>,
     /// Müzik efekti seçiliyken true: ses yakalama yalnız o zaman çalışır.
     pub ses_aktif: AtomicBool,
@@ -25,6 +27,7 @@ impl Ortak {
             surum: AtomicU64::new(1),
             kare: Mutex::new([Rgb::default(); BOLGE]),
             bagli: AtomicBool::new(false),
+            gorunur: AtomicBool::new(cfg!(not(windows))),
             ses: Mutex::new(Ses::default()),
             ses_aktif: AtomicBool::new(false),
             calisiyor: AtomicBool::new(true),

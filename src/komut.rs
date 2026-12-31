@@ -1,7 +1,7 @@
 //! Panelden (panel.html) gelen komutlar ve panele giden durum. Pencereden bağımsız: Windows'ta wry,
 //! Linux'ta deneme sunucusu aynı işlevleri kullanır.
 
-use crate::ayarlar::{Sahne, Tema};
+use crate::ayarlar::{Ayarlar, Sahne, Tema};
 use crate::efekt::EFEKTLER;
 use crate::ortak::Ortak;
 use crate::temalar;
@@ -50,6 +50,39 @@ pub fn tema_uygula(o: &Ortak, ad: &str) {
             a.son_tema = Some(t.ad);
             a.acik = true;
         });
+    }
+}
+
+/// Müzik moduna geçer; zaten müzikteyse önceki görünüme, temasının adıyla birlikte döner.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub fn muzik_gec(a: &mut Ayarlar, onceki: &mut Option<(Sahne, Option<String>)>) {
+    let hazir = temalar::hazir();
+    if crate::efekt::muzik_mi(&a.sahne.efekt) {
+        (a.sahne, a.son_tema) = onceki.take().unwrap_or_else(|| (hazir[0].sahne.clone(), Some(hazir[0].ad.clone())));
+    } else if let Some(t) = hazir.into_iter().find(|t| t.ad == "Ekolayzır") {
+        *onceki = Some((a.sahne.clone(), a.son_tema.clone()));
+        a.sahne = t.sahne;
+        a.son_tema = Some(t.ad);
+        a.acik = true;
+    }
+}
+
+#[cfg(test)]
+mod testler {
+    use super::*;
+
+    #[test]
+    fn muzikten_donunce_tema_adi_da_doner() {
+        let mut a = Ayarlar::default();
+        let okyanus = temalar::hazir().into_iter().find(|t| t.ad == "Okyanus").unwrap();
+        a.sahne = okyanus.sahne.clone();
+        a.son_tema = Some(okyanus.ad.clone());
+        let mut onceki = None;
+        muzik_gec(&mut a, &mut onceki);
+        assert_eq!(a.son_tema.as_deref(), Some("Ekolayzır"));
+        muzik_gec(&mut a, &mut onceki);
+        assert_eq!(a.son_tema.as_deref(), Some("Okyanus"));
+        assert_eq!(a.sahne.efekt, okyanus.sahne.efekt);
     }
 }
 

@@ -129,7 +129,7 @@ pub fn calistir(o: Arc<Ortak>) {
     let mut gizlenme: Option<Instant> = None;
     let mut son_kare = Instant::now();
     let mut gonderilen_surum = 0u64;
-    let mut muzik_oncesi: Option<Sahne> = None;
+    let mut muzik_oncesi: Option<(Sahne, Option<String>)> = None;
     let mut ipucu = String::new();
 
     dongu.run(move |olay, hedef, akis| {
@@ -173,14 +173,7 @@ pub fn calistir(o: Arc<Ortak>) {
                     o.degistir(|x| x.acik = a);
                 } else if e.id == kisayol.muzik.id() {
                     // Müzik moduna geç; yeniden basınca önceki sahneye dön.
-                    let simdiki = o.ayarlar.lock().unwrap().sahne.clone();
-                    if crate::efekt::muzik_mi(&simdiki.efekt) {
-                        let geri = muzik_oncesi.take().unwrap_or_else(|| crate::temalar::hazir()[0].sahne.clone());
-                        o.degistir(|a| a.sahne = geri);
-                    } else {
-                        muzik_oncesi = Some(simdiki);
-                        komut::tema_uygula(&o, "Ekolayzır");
-                    }
+                    o.degistir(|a| komut::muzik_gec(a, &mut muzik_oncesi));
                 }
             }
             Event::UserEvent(Olay::Ipc(s)) => {
@@ -218,6 +211,7 @@ pub fn calistir(o: Arc<Ortak>) {
             _ => {}
         }
 
+        o.gorunur.store(gorunur, Ordering::SeqCst);
         let surum = o.surum.load(Ordering::SeqCst);
         if surum != gonderilen_surum {
             gonderilen_surum = surum;

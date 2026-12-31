@@ -1,6 +1,6 @@
 //! Motor: klavyeyi bulur, ayarı basar, efektleri saniyede 30 kare oynatır, fişten çekilip takılınca yeniden basar.
 
-use crate::ayarlar::{Rgb, BOLGE};
+use crate::ayarlar::{Rgb, Sahne, BOLGE};
 use crate::cihaz::Klavye;
 use crate::efekt::{self, Motor as EfektMotoru};
 use crate::ortak::Ortak;
@@ -49,7 +49,22 @@ pub fn calistir(o: Arc<Ortak>) {
                 }
             }
             if klavye.is_none() {
-                std::thread::sleep(Duration::from_millis(200));
+                // Klavye takılı olmasa da pencere açıkken renkler ve efektler önizlemede görünsün.
+                let (sahne, acik) = {
+                    let a = o.ayarlar.lock().unwrap();
+                    (a.sahne.clone(), a.acik)
+                };
+                let gorunur = o.gorunur.load(Ordering::SeqCst);
+                o.ses_aktif.store(gorunur && acik && efekt::muzik_mi(&sahne.efekt), Ordering::SeqCst);
+                if gorunur {
+                    let dt = son_kare.elapsed().as_secs_f32();
+                    son_kare = Instant::now();
+                    let ses = *o.ses.lock().unwrap();
+                    let kare = onizleme(&mut efm, &sahne, acik, dt, &ses);
+                    *o.kare.lock().unwrap() = kare;
+                }
+                let hareketli = gorunur && acik && efekt::hareketli_mi(&sahne.efekt);
+                std::thread::sleep(Duration::from_millis(if hareketli { 33 } else { 100 }));
                 continue;
             }
         }
@@ -92,11 +107,7 @@ pub fn calistir(o: Arc<Ortak>) {
                 tamam &= k.gokkusagi();
                 donanim_basildi = true;
             }
-            // Önizleme için aynı dalgayı yaklaşık çiz.
-            let mut s = sahne.clone();
-            s.efekt = "gokkusagi".into();
-            s.hiz = 1.6;
-            *o.kare.lock().unwrap() = efm.kare(&s, dt, &efekt::Ses::default());
+            *o.kare.lock().unwrap() = onizleme(&mut efm, &sahne, true, dt, &efekt::Ses::default());
         } else {
             donanim_basildi = false;
             let ses = *o.ses.lock().unwrap();
@@ -137,6 +148,41 @@ pub fn calistir(o: Arc<Ortak>) {
         }
 
         std::thread::sleep(Duration::from_millis(if hareketli { 33 } else { 50 }));
+    }
+}
+
+/// Penceredeki klavye çiziminin 8 rengi.
+fn onizleme(efm: &mut EfektMotoru, sahne: &Sahne, acik: bool, dt: f32, ses: &efekt::Ses) -> [Rgb; BOLGE] {
+    if !acik {
+        return [Rgb::default(); BOLGE];
+    }
+    if sahne.efekt == "donanim" {
+        // Klavyenin kendi dalgasını yaklaşık çiz.
+        let s = Sahne { efekt: "gokkusagi".into(), hiz: 1.6, ..sahne.clone() };
+        return efm.kare(&s, dt, &efekt::Ses::default());
+    }
+    efm.kare(sahne, dt, ses)
+}
+
+#[cfg(test)]
+mod testler {
+    use super::*;
+
+    #[test]
+    fn klavyesiz_onizleme_renkleri_gosterir() {
+        let mut efm = EfektMotoru::default();
+        let sahne = crate::temalar::hazir()[0].sahne.clone();
+        let ses = efekt::Ses::default();
+        let kare = onizleme(&mut efm, &sahne, true, 0.03, &ses);
+        assert!(kare.iter().all(|r| *r != Rgb::default()));
+        assert!(onizleme(&mut efm, &sahne, false, 0.03, &ses).iter().all(|r| *r == Rgb::default()));
+    }
+
+    #[test]
+    fn klavyesiz_yerlesik_dalga_bos_degil() {
+        let mut efm = EfektMotoru::default();
+        let sahne = Sahne { efekt: "donanim".into(), ..crate::temalar::hazir()[0].sahne.clone() };
+        assert!(onizleme(&mut efm, &sahne, true, 0.03, &efekt::Ses::default()).iter().any(|r| *r != Rgb::default()));
     }
 }
 

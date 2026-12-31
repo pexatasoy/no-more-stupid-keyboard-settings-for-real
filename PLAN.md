@@ -13,6 +13,8 @@ Efe'nin SteelSeries Apex 3 TKL klavyesi için SteelSeries GG'siz ışık uygulam
 - 1.1.0 (yeni ad, iki dil, taşıma) aynı klasörde: …/NoMoreStupidKeyboardSettingsForReal.exe — gerçek Windows'ta taşıma henüz Efe'nin PC'sinde denenmedi
 - Efe gerçek klavyesinde AKTİF kullanıyor (2026-11-12 teyit).
 
+- 1.1.1 (2026-12-31): klavye takılı değilken de canlı önizleme, müzik modundan dönünce tema adı korunur, ilk açılış sorusunda eski ad ve sıkışan düğme düzeldi. Temiz Windows 11'de denendi.
+
 ## Yapı
 - Rust; `x86_64-pc-windows-gnu` sunucuda çapraz derlenir: `cargo build --release --target x86_64-pc-windows-gnu`
 - `src/cihaz.rs` — USB HID protokolü (OpenRGB SteelSeriesApex8ZoneController'dan): VID 1038 PID 1622, arayüz 1, sayfa 0xFFC0;
